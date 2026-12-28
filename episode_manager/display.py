@@ -112,7 +112,11 @@ def sorted_tags(all_tags: list[dict]|None) -> list[dict]:
 
 	return sorted(ordered, key=lambda T: T['name'].lower())
 
-def print_episodes(series:dict, meta:dict, episodes:list[dict], width:int, pre_print:Callable|None=None, also_future:bool=False, limit:int|None=None) -> list[str]:
+def print_episodes(
+	series:dict, meta:dict, episodes:list[dict], width:int,
+	pre_print:Callable|None=None, also_future:bool=False, limit:int|None=None,
+	previous_season:int|str|None=None,
+) -> list[str]:
 
 	seen, _ = series_seen_unseen(series, meta)
 	seen_keys = { episode_key(ep) for ep in seen }
@@ -151,7 +155,7 @@ def print_episodes(series:dict, meta:dict, episodes:list[dict], width:int, pre_p
 			stop_at_date_after = ep.get('date')
 
 	episodes_per_season[current_season] = count
-	current_season = 0
+	current_season = previous_season
 
 	count = 0
 	for ep in episodes:

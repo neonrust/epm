@@ -540,19 +540,28 @@ def cmd_show(ctx:Context, width:int) -> Error|None:
 			)
 
 			seen, unseen = series_seen_unseen(series, meta, to_date)
+			previous_season = None
 			if seen_eps:
-				print_episodes(series, meta, seen, width=width)
+				printed = print_episodes(series, meta, seen, width=width)
+				if printed:
+					previous_season = seen[len(printed) - 1]['season']
 
 			if future_ep_hint:
 				# Print only released unseen episodes, then show a hint for future ones
 				_, unseen_released = series_seen_unseen(series, meta, now_dt)
 				num_future = sum(1 for ep in unseen if not is_released(ep))
 				if not show_next:
-					print_episodes(series, meta, unseen_released, width=width, limit=ep_limit, also_future=False)
+					print_episodes(
+						series, meta, unseen_released, width=width, limit=ep_limit,
+						also_future=False, previous_season=previous_season,
+					)
 				if num_future:
 					print(f'{" "*12}{_i}{_f}+{_0}{_i}{num_future}{_f} future episodes{_0}')
 			elif all_unseen_eps or (future_eps and not show_next):
-				print_episodes(series, meta, unseen, width=width, limit=ep_limit, also_future=future_eps)
+				print_episodes(
+					series, meta, unseen, width=width, limit=ep_limit,
+					also_future=future_eps, previous_season=previous_season,
+				)
 
 
 		if hilite:
