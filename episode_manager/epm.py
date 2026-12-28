@@ -1303,7 +1303,7 @@ def _restore_help() -> None:
 setattr(cmd_restore, 'help', _restore_help)
 
 
-def cmd_refresh(ctx:Context, width:int) -> Error|None:
+def cmd_update(ctx:Context, width:int) -> Error|None:
 	forced = ctx.has_option('force')
 	refresh_all = ctx.has_option('all')
 
@@ -1333,7 +1333,10 @@ def cmd_refresh(ctx:Context, width:int) -> Error|None:
 	# can be 1 even if num_episodes is zero
 	if num_series > 0:
 		if num_episodes > 0:
-			print(f'{_f}Refreshed %d episodes across %d series [%.1fs].{_0}' % (num_episodes, num_series, time.time() - t0), file=sys.stderr)
+			if num_series > 1:
+				print(f'{_f}Updated %d episodes across %d series [%.1fs].{_0}' % (num_episodes, num_series, time.time() - t0), file=sys.stderr)
+			else:
+				print(f'{_f}Updated %d episodes [%.1fs].{_0}' % (num_episodes, time.time() - t0), file=sys.stderr)
 
 		ctx.save()
 
@@ -1343,11 +1346,11 @@ def cmd_refresh(ctx:Context, width:int) -> Error|None:
 	return None
 
 
-def _refresh_help() -> None:
-	print_cmd_usage('refresh', '[<series>]')
+def _update_help() -> None:
+	print_cmd_usage('update', '[<series>]')
 	print(f'    {_o}<series>      {_0} Only the specified series')
 
-setattr(cmd_refresh, 'help', _refresh_help)
+setattr(cmd_update, 'help', _update_help)
 
 
 def cmd_config(ctx:Context, width:int) -> Error|None:
@@ -1743,7 +1746,7 @@ known_commands:dict[str,dict[str,tuple|Callable|str]] = {
 	'archive': {
 	    'alias': ('A', ),
 		'handler': cmd_archive,
-		'help': 'Archving series - hides from default `list` and not refreshed.',
+		'help': 'Archving series - hides from default `list` and not updated.',
 	},
 	'rate': {
 	    'alias': ('comment', ),
@@ -1755,10 +1758,10 @@ known_commands:dict[str,dict[str,tuple|Callable|str]] = {
 		'handler': cmd_restore,
 		'help': 'Restore an archived series - reverse of `archive`.',
 	},
-	'refresh': {
-	    'alias': ('r', ),
-		'handler': cmd_refresh,
-		'help': 'Refresh information of non-archived series (all or subset).',
+	'update': {
+	    'alias': ('u', 'up'),
+		'handler': cmd_update,
+		'help': 'Update information of non-archived series (all or subset).',
 	},
 	'config': {
 	    'alias': (),
@@ -2237,12 +2240,12 @@ def refresh_series(db:Database, width:int, subset:list|None=None, force:bool=Fal
 
 	prog_bar = mk_prog(len(to_refresh))
 	clrline()
-	print(f'%s{_EOL}' % prog_bar('Refreshing %d series...' % len(to_refresh)), end='', flush=True)
+	print(f'%s{_EOL}' % prog_bar('Updating %d series...' % len(to_refresh)), end='', flush=True)
 	# TODO: show 'spinner'
 
 	def show_progress(completed:int, *_) -> None:
 		clrline()
-		print(f'%s{_EOL}' % prog_bar(completed, text='Refreshing...'), end='', flush=True)
+		print(f'%s{_EOL}' % prog_bar(completed, text='Updating...'), end='', flush=True)
 
 	# fetch updates to all eligible series and their episodes
 	result = tmdb.episodes(to_refresh, with_details=True, progress=show_progress)
@@ -2253,7 +2256,7 @@ def refresh_series(db:Database, width:int, subset:list|None=None, force:bool=Fal
 
 	for series_id, (series, episodes) in zip(to_refresh, result):
 
-		changelog_add(db, 'Refreshed', series_id)
+		changelog_add(db, 'Updated', series_id)
 
 		series['episodes'] = episodes
 		# replace entry in DB
