@@ -40,16 +40,19 @@ Requires Python 3.9 (type hints are used, the lower-case variants).
 
 ## File locations
 
-EPM's data and configuration is located in:
+State and meta data is located in:
 
     ~/.config/episode_manager/
 
 Mainly the database file `series` (and its backups).
 If this data is important to you, backing up this directory is highly recommended.
-
 Run-time configuration is stored in the file `config`.
 
 Arguably, the database file should be under ~/.local/share but I preferred to keep it all in one place.
+
+Additionally, series data (downloaded from TMDb), is stored in:
+
+	~/.cache/episode_manager/
 
 
 ## TMDb API key
