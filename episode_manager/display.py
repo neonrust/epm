@@ -392,8 +392,8 @@ def format_episode_title(prefix:str|None, episode:dict, include_season:bool=True
 
 		if diff > 24*3600:
 			# longer than 24 hours
-			ep_time_w = 16
 			ep_time = format_duration(diff, roughly=True)
+			ep_time_w = max(ep_time_w, len(ep_time))
 		else:
 			ep_time = 'tomorrow'
 			ep_time_w = 10
