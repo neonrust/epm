@@ -279,6 +279,7 @@ class Error(str):
 
 def cmd_info(ctx:Context, width:int) -> Error|None:
 	ctx.command_options['details'] = True
+	ctx.command_options['all'] = True
 	if not ctx.command_arguments:
 		return Error('Specify which series to show.')
 
@@ -292,13 +293,23 @@ setattr(cmd_info, 'help', _info_help)
 
 
 def cmd_unseen(ctx:Context, width:int) -> Error|None:
+	if len(ctx.command_arguments) == 1 and not ctx.has_option('tags'):
+		needle = ctx.command_arguments[0]
+		# Keep numeric indexes and IMDb IDs unambiguous.
+		if not needle.isdigit() and not re.fullmatch('tt[0-9]{7,}', needle):
+			tag = config.tag(needle.lower())
+			if tag:
+				ctx.command_options['tags'] = tag['name']
+				ctx.command_arguments = []
+
 	ctx.command_options['with-unseen'] = True
 	ctx.command_options['next-episode'] = True
 	ctx.command_options['no-seen-summary'] = True
 	return cmd_show(ctx, width)
 
 def _unseen_help() -> None:
-	print_cmd_usage('unseen', '<options> [<series>]')
+	print_cmd_usage('unseen', '<options> [<series>|<tag>]')
+	print(f'    {_o}<tag>               {_0} A configured tag takes precedence over a title')
 	print(f'    {_o}<series>            {_0} Show only specific series')
 
 setattr(cmd_unseen, 'help', _unseen_help)
@@ -488,7 +499,7 @@ def cmd_show(ctx:Context, width:int) -> Error|None:
 	elif only_planned: print(f'{_u}planned{_0} ', end='')
 	elif only_archived: print(f'{_u}archived{_0} ', end='')
 	elif only_abandoned: print(f'{_u}abandoned{_0} ', end='')
-	else: print(f'{_u}non-archived{_0} ', end='')
+	elif not list_all and find_idx is None: print(f'{_u}non-archived{_0} ', end='')
 	print('series', end='')
 	if with_unseen_eps: print(f' with {_u}unseen{_0} episodes', end='')
 	if match and getattr(match, 'styled_description', None): print(', matching: %s' % getattr(match, 'styled_description'), end='')
@@ -500,6 +511,8 @@ def cmd_show(ctx:Context, width:int) -> Error|None:
 	for index, series_id in series_list:
 		meta = ctx.db[series_id]
 		is_archived = meta_archived_key in meta
+		if is_archived:
+			num_archived += 1
 
 		series = ctx.db.series(series_id)
 		# debug(f'{_f}"{series["title"]}" seen: {len(seen)} unseen: {len(unseen)}{_0}')
