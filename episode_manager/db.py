@@ -910,7 +910,9 @@ def title_match(title:str, find_title:str) -> bool:
 	return find_title in title.casefold()
 
 
-def find_single_series(db:Database, needle:str, filter_callback:Callable[[str,dict],bool]|None=None) -> tuple[int|None, str|None, str|list|None]:
+def find_single_series(db:Database, needle:str, filter_callback:Callable[[str,dict],bool]|None=None, filter_error:str='No suitable series') -> tuple[int|None, str|None, str|list|None]:
+	"""Find a series by index, IMDb ID or title. If there are matches, but 'filter_callback' rejects them all, 'filter_error' is returned."""
+
 	nothing_found = None, None, f'Series not found: {needle}'
 
 	if not needle:
@@ -950,15 +952,17 @@ def find_single_series(db:Database, needle:str, filter_callback:Callable[[str,di
 			if series:
 				passed = meta.get('imdb_id') == imdb_id
 
-		if passed and filter_callback is not None:
-			passed = filter_callback(series_id, meta)
-
 		return passed
 
 	def index_sid(series_id:str, meta:dict) -> tuple[int, str]:
 		return meta[meta_list_index_key], series_id
 
 	found = list(filter_map(db, filter=flt, map=index_sid))
+
+	if found and filter_callback is not None:
+		found = [(index, series_id) for index, series_id in found if filter_callback(series_id, db[series_id])]
+		if not found:
+			return None, None, f'{filter_error}: {needle}'
 
 	if len(found) == 1:
 		return *found[0], None
