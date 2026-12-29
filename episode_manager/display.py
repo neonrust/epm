@@ -18,7 +18,7 @@ from .utils import \
 	now_datetime, \
 	today_date, \
 	plural
-from .styles import _0, _00, _i, _b, _B, _c, _f, _K, _o, _g, _w, _EOL
+from .styles import _0, _00, _0B, _i, _b, _B, _c, _f, _K, _o, _g, _w, _EOL
 
 
 list_index_style = '\x1b[3;38;2;160;140;60m'
@@ -26,7 +26,7 @@ list_index_style = '\x1b[3;38;2;160;140;60m'
 _current_bg_color = ''
 def set_bg_color(bg:str|None):
 	global _current_bg_color
-	_current_bg_color = bg or '\x1b[40m'
+	_current_bg_color = bg or _0B
 
 
 def print_series_title(list_index:int|None, meta:dict, width:int=0, imdb_id:str|None=None, grey:bool=False, tail: str|None=None, tail_style:str|None=None, show_progress:bool=True, show_tags:bool=True) -> None:
