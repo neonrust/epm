@@ -279,6 +279,7 @@ class Error(str):
 
 def cmd_info(ctx:Context, width:int) -> Error|None:
 	ctx.command_options['details'] = True
+	ctx.command_options['all'] = True
 	if not ctx.command_arguments:
 		return Error('Specify which series to show.')
 
@@ -488,7 +489,7 @@ def cmd_show(ctx:Context, width:int) -> Error|None:
 	elif only_planned: print(f'{_u}planned{_0} ', end='')
 	elif only_archived: print(f'{_u}archived{_0} ', end='')
 	elif only_abandoned: print(f'{_u}abandoned{_0} ', end='')
-	else: print(f'{_u}non-archived{_0} ', end='')
+	elif not list_all and find_idx is None: print(f'{_u}non-archived{_0} ', end='')
 	print('series', end='')
 	if with_unseen_eps: print(f' with {_u}unseen{_0} episodes', end='')
 	if match and getattr(match, 'styled_description', None): print(', matching: %s' % getattr(match, 'styled_description'), end='')
@@ -500,6 +501,8 @@ def cmd_show(ctx:Context, width:int) -> Error|None:
 	for index, series_id in series_list:
 		meta = ctx.db[series_id]
 		is_archived = meta_archived_key in meta
+		if is_archived:
+			num_archived += 1
 
 		series = ctx.db.series(series_id)
 		# debug(f'{_f}"{series["title"]}" seen: {len(seen)} unseen: {len(unseen)}{_0}')
@@ -2304,6 +2307,7 @@ def refresh_series(db:Database, width:int, subset:list|None=None, force:bool=Fal
 def print_series_details(index:int, series:dict, meta:dict, width:int, grey:bool=False, show_tags:bool=False) -> None:
 
 	tail = None
+	tail_style = None
 	if series.get('imdb_id'):
 		tail = imdb_url_tmpl % series["imdb_id"]
 		tail_style = f'{_o}{_u}'
@@ -2311,11 +2315,12 @@ def print_series_details(index:int, series:dict, meta:dict, width:int, grey:bool
 
 	print_archive_status(meta)
 
-	overview = textwrap.wrap(series['overview'], width=width, initial_indent=' '*15)
-	print(f'    {_o}Overview:{_0}  {_i}{_c}', end='')
-	overview[0] = overview[0][15:]
-	print('\n'.join(overview))
-	print(_0, end='')
+	overview = textwrap.wrap(series.get('overview') or '', width=width, initial_indent=' '*15)
+	if overview:
+		print(f'    {_o}Overview:{_0}  {_i}{_c}', end='')
+		overview[0] = overview[0][15:]
+		print('\n'.join(overview))
+		print(_0, end='')
 
 	# collect top-N writers and directors, and guest cast
 	from collections import Counter
