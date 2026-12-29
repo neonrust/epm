@@ -292,13 +292,23 @@ setattr(cmd_info, 'help', _info_help)
 
 
 def cmd_unseen(ctx:Context, width:int) -> Error|None:
+	if len(ctx.command_arguments) == 1 and not ctx.has_option('tags'):
+		needle = ctx.command_arguments[0]
+		# Keep numeric indexes and IMDb IDs unambiguous.
+		if not needle.isdigit() and not re.fullmatch('tt[0-9]{7,}', needle):
+			tag = config.tag(needle.lower())
+			if tag:
+				ctx.command_options['tags'] = tag['name']
+				ctx.command_arguments = []
+
 	ctx.command_options['with-unseen'] = True
 	ctx.command_options['next-episode'] = True
 	ctx.command_options['no-seen-summary'] = True
 	return cmd_show(ctx, width)
 
 def _unseen_help() -> None:
-	print_cmd_usage('unseen', '<options> [<series>]')
+	print_cmd_usage('unseen', '<options> [<series>|<tag>]')
+	print(f'    {_o}<tag>               {_0} A configured tag takes precedence over a title')
 	print(f'    {_o}<series>            {_0} Show only specific series')
 
 setattr(cmd_unseen, 'help', _unseen_help)
