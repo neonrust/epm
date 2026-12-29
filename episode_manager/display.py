@@ -252,7 +252,7 @@ def print_seen_status(series:dict, meta:dict, grey:bool=False, summary:bool=True
 
 	# print('title_width:', title_width)
 
-	if last and seen:  # and not all_seen:
+	if last and seen and not (meta_archived_key in meta and all_seen):
 		# show the last *in sequence* episode marked as seen,
 		# NOT the episode last *marked* as seen
 		if grey:
