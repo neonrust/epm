@@ -16,7 +16,6 @@ from .db import \
 from .utils import \
     strip_ansi, \
 	now_datetime, \
-	today_date, \
 	plural
 from .styles import _0, _00, _0B, _i, _b, _B, _c, _f, _K, _o, _g, _w, _EOL
 
@@ -29,7 +28,11 @@ def set_bg_color(bg:str|None):
 	_current_bg_color = bg or _0B
 
 
-def print_series_title(list_index:int|None, meta:dict, width:int=0, imdb_id:str|None=None, grey:bool=False, tail: str|None=None, tail_style:str|None=None, show_progress:bool=True, show_tags:bool=True) -> None:
+def print_series_title(
+	list_index:int|None, meta:dict, width:int=0, imdb_id:str|None=None, grey:bool=False,
+	tail:str|None=None, tail_style:str|None=None, show_progress:bool=True,
+	show_tags:bool=True, *, num_unseen:int|None=None,
+) -> None:
 
 	# this function should never touch the BG color (b/c the list might have alternating bg color)
 	#  OR use '_current_bg_color' to restore bg color
@@ -72,11 +75,13 @@ def print_series_title(list_index:int|None, meta:dict, width:int=0, imdb_id:str|
 
 	num_episodes = meta.get(meta_total_episodes_key, 0)
 	num_seen = len(meta.get('seen', []))
-	num_unseen = num_episodes - num_seen
+	if num_unseen is None:
+		# Some callers (e.g. search) only have the series metadata.
+		num_unseen = num_episodes - num_seen
 
 	if num_unseen:
 		progress_w = 5
-		if show_progress and series_status in ('ended', 'canceled', 'concluded') and progress_w < width:
+		if show_progress and num_episodes and series_status in ('ended', 'canceled', 'concluded') and progress_w < width:
 			percent = 100*num_seen / num_episodes
 			left += f'  {_f}{percent:2.0f}{_b}%{_0}'
 			width -= progress_w
@@ -218,10 +223,15 @@ def print_archive_status(meta:dict) -> None:
 		print(f'{_0}')
 
 
-def print_seen_status(series:dict, meta:dict, grey:bool=False, summary:bool=True, next:bool=True, last:bool=True, include_future=False, width:int=0):
+def print_seen_status(
+	series:dict, meta:dict, grey:bool=False, summary:bool=True, next:bool=True,
+	last:bool=True, include_future=False, width:int=0, *, episodes:tuple[list, list]|None=None,
+):
 	ind = '       '
 
-	seen, unseen = series_seen_unseen(series, meta, before=now_datetime() if not include_future else None)
+	if episodes is None:
+		episodes = series_seen_unseen(series, meta, before=now_datetime() if not include_future else None)
+	seen, unseen = episodes
 	all_seen = seen and len(seen) == len(series.get('episodes', []))
 
 	s = ''
@@ -691,7 +701,7 @@ def is_released(target, fallback=True):
 		return fallback
 
 	# already released or will be today
-	return date.fromisoformat(release_date) <= today_date
+	return date.fromisoformat(release_date) <= now_datetime().date()
 
 
 def format_tag(tag:dict[str, Any], name:str|None=None) -> str:
