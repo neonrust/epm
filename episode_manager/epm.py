@@ -977,7 +977,9 @@ def cmd_mark(ctx:Context, width:int, marking:bool=True) -> Error|None:
 		return meta.get(meta_last_episode_key) is not None
 
 
-	index, series_id, err = db.find_single_series(ctx.db, find, filter_callback)
+	filter_error = f'No active series with {"unmarked" if marking else "marked"} episodes'
+
+	index, series_id, err = db.find_single_series(ctx.db, find, filter_callback, filter_error)
 	if series_id is None or err is not None:
 		if isinstance(err, list):
 			found = err
