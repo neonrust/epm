@@ -962,6 +962,9 @@ def cmd_mark(ctx:Context, width:int, marking:bool=True) -> Error|None:
 
 	find = ctx.command_arguments.pop(0)
 
+	args = [*ctx.command_arguments]
+	all_episodes = len(args) == 1 and args[0].lower() == 'all'
+
 	def filter_callback(series_id:str, meta:dict) -> bool:
 		ser_state = series_state(meta)
 
@@ -974,7 +977,8 @@ def cmd_mark(ctx:Context, width:int, marking:bool=True) -> Error|None:
 			_, num_unseen = series_num_seen_unseen(meta)
 			return num_unseen > 0
 
-		return meta.get(meta_last_episode_key) is not None
+		# Specials can be unmarked with 'all' but don't count as last_episode.
+		return all_episodes or meta.get(meta_last_episode_key) is not None
 
 
 	filter_error = f'No active series with {"unmarked" if marking else "marked"} episodes'
@@ -1014,8 +1018,6 @@ def cmd_mark(ctx:Context, width:int, marking:bool=True) -> Error|None:
 	#   "descriptor" ranges:         s1-3e1-4   (seasons 1-3, episodes 1-4)
 	#   "descriptor" spaced ranges:  s1-3 e1-4  (seasons 1-3, episodes 1-4)
 
-	args = [*ctx.command_arguments]
-
 	incremental = False
 
 	if not args:
@@ -1047,7 +1049,7 @@ def cmd_mark(ctx:Context, width:int, marking:bool=True) -> Error|None:
 		episode = (last_seen.get('episode'), )
 		incremental = True
 
-	elif len(args) == 1 and args[0].lower() == 'all':
+	elif all_episodes:
 		season = None
 		episode = None
 		incremental = True

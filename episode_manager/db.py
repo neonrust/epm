@@ -324,6 +324,8 @@ class Database(UserDict):
 			meta_last['date'] = last_ep['date']
 			meta[meta_last_episode_key] = meta_last
 			#debug('  last:', meta_last['episode'])
+		else:
+			meta.pop(meta_last_episode_key, None)
 
 		next_ep = next_unseen_episode(data, meta)
 		if next_ep:
@@ -335,6 +337,8 @@ class Database(UserDict):
 				meta_next['date'] = next_ep['date']
 			meta[meta_next_episode_key] = meta_next
 			#debug('  next:', meta_next['episode'])
+		else:
+			meta.pop(meta_next_episode_key, None)
 
 		ep_dates_by_season = {}
 		last_season = -1
