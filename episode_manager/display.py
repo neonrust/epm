@@ -29,9 +29,18 @@ def set_bg_color(bg:str|None):
 
 
 def print_series_title(
-	list_index:int|None, meta:dict, width:int=0, imdb_id:str|None=None, grey:bool=False,
-	tail:str|None=None, tail_style:str|None=None, show_progress:bool=True,
-	show_tags:bool=True, *, num_unseen:int|None=None, highlight_unseen:bool=False,
+	list_index:int|None,
+	meta:dict,
+	width:int=0,
+	imdb_id:str|None=None,
+	grey:bool=False,
+	tail:str|None=None,
+	tail_style:str|None=None,
+	show_progress:bool=True,
+	show_tags:bool=True,
+	*,
+	num_unseen:int|None=None,
+	highlight_unseen:bool=False,
 ) -> None:
 
 	# this function should never touch the BG color (b/c the list might have alternating bg color)
@@ -89,7 +98,10 @@ def print_series_title(
 		text = f'  {num_unseen} unseen'
 		#debug(f'unseen: {len(text)} < {width}')
 		if len(text) < width:
-			left += f'{_g}{text}{_0}' if highlight_unseen else text
+			if highlight_unseen:
+				left += f'{_g}{text}{_0}'
+			else:
+				left += text
 			width -= len(text)
 
 	if grey:
@@ -118,8 +130,13 @@ def sorted_tags(all_tags: list[dict]|None) -> list[dict]:
 	return sorted(ordered, key=lambda T: T['name'].lower())
 
 def print_episodes(
-	series:dict, meta:dict, episodes:list[dict], width:int,
-	pre_print:Callable|None=None, also_future:bool=False, limit:int|None=None,
+	series:dict,
+	meta:dict,
+	episodes:list[dict],
+	width:int,
+	pre_print:Callable|None=None,
+	also_future:bool=False,
+	limit:int|None=None,
 	previous_season:int|str|None=None,
 ) -> list[str]:
 
@@ -224,8 +241,16 @@ def print_archive_status(meta:dict) -> None:
 
 
 def print_seen_status(
-	series:dict, meta:dict, grey:bool=False, summary:bool=True, next:bool=True,
-	last:bool=True, include_future=False, width:int=0, *, episodes:tuple[list, list]|None=None,
+	series:dict,
+	meta:dict,
+	grey:bool=False,
+	summary:bool=True,
+	next:bool=True,
+	last:bool=True,
+	include_future=False,
+	width:int=0,
+	*,
+	episodes:tuple[list, list]|None=None,
 ):
 	ind = '       '
 
