@@ -521,9 +521,9 @@ def cmd_show(ctx:Context, width:int) -> Error|None:
 		highlight_unseen = len(unseen) > 1 and any(ep.get('date') == today for ep in unseen)
 
 		if show_details:
-			print_series_details(index, series, meta, width=width, grey=grey_color, show_tags=True, num_unseen=len(unseen), highlight_unseen=highlight_unseen)
+			print_series_details(index, series, meta, width=width, grey=grey_color, num_unseen=len(unseen), highlight_unseen=highlight_unseen)
 		else:
-			print_series_title(index, meta, width=width, grey=grey_color, show_tags=True, num_unseen=len(unseen), highlight_unseen=highlight_unseen)
+			print_series_title(index, meta, width=width, grey=grey_color, num_unseen=len(unseen), highlight_unseen=highlight_unseen)
 			if not show_terse:
 				print_archive_status(meta)
 
@@ -553,17 +553,11 @@ def cmd_show(ctx:Context, width:int) -> Error|None:
 				_, all_unseen = series_seen_unseen(series, meta)
 				num_future = sum(1 for ep in all_unseen if not is_released(ep))
 				if not show_next:
-					print_episodes(
-						series, meta, unseen, width=width, limit=ep_limit,
-						also_future=False, previous_season=previous_season,
-					)
+					print_episodes(series, meta, unseen, width=width, limit=ep_limit, also_future=False, previous_season=previous_season)
 				if num_future:
 					print(f'{" "*12}{_i}{_f}+{_0}{_i}{num_future}{_f} future episodes{_0}')
 			elif all_unseen_eps or (future_eps and not show_next):
-				print_episodes(
-					series, meta, unseen, width=width, limit=ep_limit,
-					also_future=future_eps, previous_season=previous_season,
-				)
+				print_episodes(series, meta, unseen, width=width, limit=ep_limit, also_future=future_eps, previous_season=previous_season)
 
 
 		if hilite:
@@ -2308,14 +2302,14 @@ def refresh_series(db:Database, width:int, subset:list|None=None, force:bool=Fal
 
 
 
-def print_series_details(index:int, series:dict, meta:dict, width:int, grey:bool=False, show_tags:bool=False, *, num_unseen:int|None=None, highlight_unseen:bool=False) -> None:
+def print_series_details(index:int, series:dict, meta:dict, width:int, grey:bool=False, *, num_unseen:int|None=None, highlight_unseen:bool=False) -> None:
 
 	tail = None
 	tail_style = None
 	if series.get('imdb_id'):
 		tail = imdb_url_tmpl % series["imdb_id"]
 		tail_style = f'{_o}{_u}'
-	print_series_title(index, meta, width, grey=grey, tail=tail, tail_style=tail_style, show_tags=show_tags, num_unseen=num_unseen, highlight_unseen=highlight_unseen)
+	print_series_title(index, meta, width, grey=grey, tail=tail, tail_style=tail_style, show_tags=True, num_unseen=num_unseen, highlight_unseen=highlight_unseen)
 
 	print_archive_status(meta)
 
