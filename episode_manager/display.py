@@ -31,7 +31,7 @@ def set_bg_color(bg:str|None):
 def print_series_title(
 	list_index:int|None, meta:dict, width:int=0, imdb_id:str|None=None, grey:bool=False,
 	tail:str|None=None, tail_style:str|None=None, show_progress:bool=True,
-	show_tags:bool=True, *, num_unseen:int|None=None,
+	show_tags:bool=True, *, num_unseen:int|None=None, highlight_unseen:bool=False,
 ) -> None:
 
 	# this function should never touch the BG color (b/c the list might have alternating bg color)
@@ -89,7 +89,7 @@ def print_series_title(
 		text = f'  {num_unseen} unseen'
 		#debug(f'unseen: {len(text)} < {width}')
 		if len(text) < width:
-			left += text
+			left += f'{_g}{text}{_0}' if highlight_unseen else text
 			width -= len(text)
 
 	if grey:

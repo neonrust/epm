@@ -449,6 +449,7 @@ def cmd_show(ctx:Context, width:int) -> Error|None:
 		ep_limit = 1
 
 	now_dt = now_datetime()
+	today = now_dt.date().isoformat()
 
 	to_date = None if future_eps else now_dt
 	debug('  ep_limit:', ep_limit)
@@ -517,11 +518,12 @@ def cmd_show(ctx:Context, width:int) -> Error|None:
 			print(f'\x1b[48;5;234m{_K}\r', end='')
 
 		grey_color = is_archived and not only_archived
+		highlight_unseen = len(unseen) > 1 and any(ep.get('date') == today for ep in unseen)
 
 		if show_details:
-			print_series_details(index, series, meta, width=width, grey=grey_color, show_tags=True, num_unseen=len(unseen))
+			print_series_details(index, series, meta, width=width, grey=grey_color, show_tags=True, num_unseen=len(unseen), highlight_unseen=highlight_unseen)
 		else:
-			print_series_title(index, meta, width=width, grey=grey_color, show_tags=True, num_unseen=len(unseen))
+			print_series_title(index, meta, width=width, grey=grey_color, show_tags=True, num_unseen=len(unseen), highlight_unseen=highlight_unseen)
 			if not show_terse:
 				print_archive_status(meta)
 
@@ -2306,14 +2308,14 @@ def refresh_series(db:Database, width:int, subset:list|None=None, force:bool=Fal
 
 
 
-def print_series_details(index:int, series:dict, meta:dict, width:int, grey:bool=False, show_tags:bool=False, *, num_unseen:int|None=None) -> None:
+def print_series_details(index:int, series:dict, meta:dict, width:int, grey:bool=False, show_tags:bool=False, *, num_unseen:int|None=None, highlight_unseen:bool=False) -> None:
 
 	tail = None
 	tail_style = None
 	if series.get('imdb_id'):
 		tail = imdb_url_tmpl % series["imdb_id"]
 		tail_style = f'{_o}{_u}'
-	print_series_title(index, meta, width, grey=grey, tail=tail, tail_style=tail_style, show_tags=show_tags, num_unseen=num_unseen)
+	print_series_title(index, meta, width, grey=grey, tail=tail, tail_style=tail_style, show_tags=show_tags, num_unseen=num_unseen, highlight_unseen=highlight_unseen)
 
 	print_archive_status(meta)
 
