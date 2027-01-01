@@ -6,6 +6,7 @@ from unittest.mock import Mock, patch
 
 from episode_manager import epm, utils
 from episode_manager.context import Context
+from episode_manager.styles import _g, _0
 
 
 class TestUnseenCount(unittest.TestCase):
@@ -23,7 +24,7 @@ class TestUnseenCount(unittest.TestCase):
 			{'season': 1, 'episode': 4, 'title': 'TBA'},
 		]}
 
-	def run_command(self, *options, command=epm.cmd_show, args=()):
+	def run_command(self, *options, command=epm.cmd_show, args=(), ansi:bool=False) -> str:
 		self.ctx.command_arguments = list(args)
 		self.ctx.command_options = dict.fromkeys(options, True)
 		out = StringIO()
@@ -33,7 +34,26 @@ class TestUnseenCount(unittest.TestCase):
 		     patch.object(utils, '_now_datetime', datetime(2024, 1, 2)), \
 		     redirect_stdout(out):
 			self.assertIsNone(command(self.ctx, width=100))
-		return utils.strip_ansi(out.getvalue())
+		return out.getvalue() if ansi else utils.strip_ansi(out.getvalue())
+
+	def test_highlight_when_a_later_unseen_episode_airs_today(self) -> None:
+		self.meta['seen'].clear()
+		self.meta['unseen_episodes'] = 4
+		highlight = f'{_g}  2 unseen{_0}'
+		self.assertIn(highlight, self.run_command(command=epm.cmd_unseen, ansi=True))
+		for options in ((), ('terse',), ('details',)):
+			with self.subTest(options=options):
+				self.assertIn(highlight, self.run_command(*options, ansi=True))
+
+	def test_no_highlight_if_todays_episode_was_seen(self) -> None:
+		self.meta['seen'] = {'1:2': '2024-01-02'}
+		output = self.run_command('terse', 'future-episodes', ansi=True)
+		self.assertIn('3 unseen', output)
+		self.assertNotIn(_g, output)
+
+	def test_single_release_keeps_today_label(self) -> None:
+		self.assertIn('TODAY', self.run_command())
+		self.assertNotIn(_g, self.run_command('terse', ansi=True))
 
 	def test_only_released_episodes_count(self):
 		for option in ('details', 'terse'):
