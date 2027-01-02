@@ -12,8 +12,6 @@ from types import ModuleType as Module
 
 from .styles import _0, _00, _c, _b, _B, _f, _E, _o
 
-_SIZE_THRESHOLD = 32
-
 # use orjson if available
 orjson:Module|None = None
 try:
@@ -51,10 +49,7 @@ def read_json(filepath:str) -> dict:
 	except FileNotFoundError:
 		return {}
 
-	if file_size > _SIZE_THRESHOLD:
-		return read_json_obj(open(filepath, 'rb'))
-
-	return {}
+	return read_json_obj(open(filepath, 'rb'))
 
 
 def read_json_obj(fileobj) -> dict:
